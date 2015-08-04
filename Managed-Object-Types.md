@@ -71,10 +71,12 @@ In a Single Page Application (SPA) you want to notify
    running. In that case you notify the user and tell him to reload the app.
 
 ```javascript
-let clientVersionE = new Avers.Ephemeral(clientNamespace, 'version', () => {
-  return fetch('/version').then(res => {
-    return { value: res.body, expiresAt: Date.now() + 5 * 60 * 1000 };
-  });
+let clientVersionE = new Avers.Ephemeral(ns, 'version', () => {
+    return fetch('/version').then(res => {
+        return { value     : res.body
+               , expiresAt : Date.now() + 5 * 60 * 1000
+               };
+    });
 });
 
 // ...
@@ -91,11 +93,11 @@ Help pages can be considered static, because they don't change that often.
 
 ```javascript
 function lookupHelpArticle(name: string): Computation<T> {
- let s = new Avers.Static(clientNamespace, 'help:' + name, () => {
-   fetch('/static/help/' + name + '.md');
- });
+    let s = new Avers.Static(ns, 'help:' + name, () => {
+        fetch('/static/help/' + name + '.md');
+    });
  
- return Avers.staticValue<T>(h, s);
+    return Avers.staticValue<T>(h, s);
 });
 ```
 
@@ -108,12 +110,12 @@ you have automatic fallback to polling.
 
 ```javascript
 let serverLatencyE = new Avers.Ephemeral(clientNamespace, 'serverLatency', () => {
-  return fetch('/serverLatency').then(res => {
-    return { value: res.body, expiresAt: Date.now() + 60 * 1000 };
-  });
+    return fetch('/serverLatency').then(res => {
+        return { value: res.body, expiresAt: Date.now() + 60 * 1000 };
+    });
 });
 
 websocket.on(..., (latency) => {
-  Avers.resolveEphemeral(h, serverLatencyE, latency, Date.now() + 60 * 1000);
+    Avers.resolveEphemeral(h, serverLatencyE, latency, Date.now() + 60 * 1000);
 });
 ```
