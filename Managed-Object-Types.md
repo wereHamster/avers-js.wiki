@@ -89,7 +89,8 @@ if (clientVersion !== runningApp.clientVersion) {
 
 #### Help pages
 
-Help pages can be considered static, because they don't change that often.
+Help pages can be considered static, because they don't change
+once they are loaded on the client.
 
 ```javascript
 function lookupHelpArticle(name: string): Computation<T> {
@@ -109,13 +110,16 @@ an Ephemeral or Static value. Ephemeral makes more sense because then
 you have automatic fallback to polling.
 
 ```javascript
-let serverLatencyE = new Avers.Ephemeral(clientNamespace, 'serverLatency', () => {
+let serverLatencyE = new Avers.Ephemeral(ns, 'serverLatency', () => {
     return fetch('/serverLatency').then(res => {
-        return { value: res.body, expiresAt: Date.now() + 60 * 1000 };
+        return { value     : res.body
+               , expiresAt : Date.now() + 60 * 1000
+               };
     });
 });
 
 websocket.on(..., (latency) => {
-    Avers.resolveEphemeral(h, serverLatencyE, latency, Date.now() + 60 * 1000);
+    Avers.resolveEphemeral(h, serverLatencyE,
+        latency, Date.now() + 60 * 1000);
 });
 ```
