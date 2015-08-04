@@ -1,5 +1,3 @@
-### Avers managed objects types
-
 Avers has three basic types of objects which it manages:
 
  - `Editable<T>`: An object whose content is fetched as a whole but parts
