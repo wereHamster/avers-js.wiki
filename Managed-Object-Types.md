@@ -21,7 +21,12 @@ the object (you can `Object.freeze` it).
 To extract the value from either, use the `staticValue` or `ephemeralValue`
 functions. Both functions take the Avers Handle and use it to cache the actual
 value and additional bookkeeping metadata. Those are the only functions you
-can use to interact with the objects. 
+can use to interact with the objects.
+
+The namespace allows multiple independent parts of your application use
+the same Avers Handle without interfering with each other. You are
+encouraged to use a `Symbol` as the namespace, and keep the symbol
+private to the part of the application which needs it.
 
 
 ```javascript
@@ -29,13 +34,15 @@ function fetchNumber(): Promise<number> {
     return Promise.resolve(42);
 }
 
-let template = new Static<number>(Symbol('yourNamespace'), 'testNumber', fetchNumber);
+let ns = Symbol('yourNamespace');
+
+let template = new Static<number>(ns, 'testNumber', fetchNumber);
 
 let value = staticValue(aversH, template).get(-1);
 ```
 
 In case of an `Ephemeral` the fetch function must return an object with `value` and `expiresAt`
-properties. This gives control over the expiration / caching behavior to you. In case
+properties. This gives you control over the expiration / caching behavior. In case
 of a HTTP resource you could for example extract the expiration date from
 the `Cache-Control` header.
 
